@@ -4,11 +4,6 @@ import '@/styles/common.scss'
 import router from './router'
 import App from './App.vue'
 
-import { getCategory } from './apis/test.js'
-getCategory().then(res => {
-    console.log(res);
-
-})
 
 const app = createApp(App)
 
