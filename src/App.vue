@@ -16,4 +16,4 @@ import { RouterView } from 'vue-router';
 .test{
   color: $priceColor;
 }
-</style>
+</style> 
