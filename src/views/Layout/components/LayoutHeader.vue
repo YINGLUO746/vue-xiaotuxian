@@ -1,18 +1,3 @@
-<script setup>
-import { getCategoryAPI } from "@/apis/Layout";
-import { onMounted ,ref} from "vue";
-
-const categorylist=ref([]);
-const  getCategory=async ()=>{
-  const res=await getCategoryAPI()
-  categorylist.value=res.result;
-}
-onMounted(()=>{
-  getCategory()
-})
-
-</script>
-
 <template>
   <header class='app-header'>
     <div class="container">
@@ -20,7 +5,7 @@ onMounted(()=>{
         <RouterLink to="/">小兔鲜</RouterLink>
       </h1>
       <ul class="app-header-nav">
-        <li class="home" v-for="item in categorylist" :key="item.id">
+        <li class="home" v-for="item in CategoryStore.categoryList" :key="item.id">
           <RouterLink to="/">{{ item.name }}</RouterLink>
         </li>
        
@@ -34,6 +19,13 @@ onMounted(()=>{
     </div>
   </header>
 </template>
+
+<script setup>
+import { useCategoryStore } from "@/stores/Category.js";
+//使用pinia的数据
+const CategoryStore=useCategoryStore()
+
+</script>
 
 
 <style scoped lang='scss'>
