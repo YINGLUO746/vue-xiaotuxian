@@ -19,7 +19,7 @@ import { useCategoryStore } from "@/stores/Category.js";
 import { onMounted } from "vue";
 
 const CategoryStore=useCategoryStore()
-
+//挂载在layout的父组件里面，子组件通信获取数据
 onMounted(()=>CategoryStore.getCategory())
 </script>
 
