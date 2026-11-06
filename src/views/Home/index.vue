@@ -16,7 +16,11 @@
   import HomeProduct from "./components/HomeProduct.vue";
 </script>
 
-<style scoped>
-
+<style scoped lang="scss">
+.container{
+  display: flex;
+  width: 1240px;
+  margin: 0 auto;
+}
 
 </style>

@@ -1,6 +1,8 @@
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import ElementPlus from 'element-plus'
+// Element Plus 组件样式（配合 vite.config.js 里的 additionalData 自定义主题）
+import 'element-plus/theme-chalk/src/index.scss'
 import '@/styles/common.scss'
 import router from './router'
 import App from './App.vue'
