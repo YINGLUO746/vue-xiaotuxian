@@ -53,6 +53,4 @@ defineProps({
   }
 }
 </style>
-```
 
-## 2. 完整代码
