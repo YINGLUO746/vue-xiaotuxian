@@ -42,32 +42,17 @@
 </template>
 
 <script setup>
-import { getBannerAPI } from "@/apis/home";
-import { getCategoryAPI } from '@/apis/category';
+
 import GoodsItem from "../Home/components/GoodsItem.vue";
-import { ref,onMounted,watch } from 'vue';
-import {useRoute} from 'vue-router'
+import { useBanner } from "./composables/useBanner.js";
+import { useCategory } from "./composables/useCategory.js";
 
 //面包屑
-const categoryDate=ref({})
-const route=useRoute()
-const getCategory=async ()=>{
-  const res=await getCategoryAPI(route.params.id)//此处有带参数，需要获取路由参数
-  categoryDate.value=res.result
-}
-onMounted(()=>getCategory())
-//轮播图
-const bannerList=ref([])
-const getBanner=async ()=>{
-  const res=await getBannerAPI({distributionSite:'2'})
-  bannerList.value=res.result
-}
-onMounted(()=>getBanner())
 
-watch(
-  ()=>route.params.id,//getter函数：告诉watch要监听哪个数据
-  ()=>getCategory()//监听的数据发生变化时执行
-)
+//轮播图
+const {bannerList}=useBanner()
+const {categoryDate}=useCategory()
+
 </script>
 
 <style scoped lang="scss">
