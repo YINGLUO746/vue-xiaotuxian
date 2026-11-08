@@ -45,7 +45,7 @@
 import { getBannerAPI } from "@/apis/home";
 import { getCategoryAPI } from '@/apis/category';
 import GoodsItem from "../Home/components/GoodsItem.vue";
-import { ref,onMounted } from 'vue';
+import { ref,onMounted,watch } from 'vue';
 import {useRoute} from 'vue-router'
 
 //面包屑
@@ -63,6 +63,11 @@ const getBanner=async ()=>{
   bannerList.value=res.result
 }
 onMounted(()=>getBanner())
+
+watch(
+  ()=>route.params.id,//getter函数：告诉watch要监听哪个数据
+  ()=>getCategory()//监听的数据发生变化时执行
+)
 </script>
 
 <style scoped lang="scss">
