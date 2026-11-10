@@ -17,6 +17,7 @@
       </el-tabs>
       <div class="body">
          <!-- 商品列表-->
+        <GoodsItem v-for="goods in goodList" :goods="goods" :key="goods.id"/>
       </div>
     </div>
   </div>
@@ -24,9 +25,11 @@
 </template>
 
 <script setup>
-import {getCategoryFilterAPI} from '@/apis/category'
+import {getCategoryFilterAPI,getSubCategoryAPI} from '@/apis/category'
 import { onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
+import GoodsItem from '../Home/components/GoodsItem.vue'
+//面包屑导航数据
 const categoryDate=ref({})
 const route=useRoute()
 const getCategoryDate=async ()=>{
@@ -34,6 +37,20 @@ const res=await getCategoryFilterAPI(route.params.id)
 categoryDate.value=res.result
 }
 onMounted(()=>getCategoryDate())
+
+//基础列表数据
+const goodList=ref([])
+const reqDate=ref({
+    categoryId: route.params.id ,
+    page: 1,
+    pageSize: 20,
+    sortField: 'publishTime'
+})
+const getGoodList=async ()=>{
+  const res=await getSubCategoryAPI(reqDate.value)
+  goodList.value=res.result.items
+}
+onMounted(()=>getGoodList())
 </script>
 
 <style lang="scss" scoped>
