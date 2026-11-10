@@ -15,7 +15,7 @@
         <el-tab-pane label="最高人气" name="orderNum"></el-tab-pane>
         <el-tab-pane label="评论最多" name="evaluateNum"></el-tab-pane>
       </el-tabs>
-      <div class="body">
+      <div class="body" v-infinite-scroll="load" :infinite-scroll-disabled="disabled">
          <!-- 商品列表-->
         <GoodsItem v-for="goods in goodList" :goods="goods" :key="goods.id"/>
       </div>
@@ -53,9 +53,22 @@ const getGoodList=async ()=>{
 }
 onMounted(()=>getGoodList())
 
+//tab切换回调
 const tabChange=()=>{
   reqDate.value.page=1//将页数重置为1，然后重新调用商品列表数据
   getGoodList()
+}
+
+//无限加载
+const disabled=ref(false)
+const load=async ()=>{
+  reqDate.value.page++;
+  const res=await getSubCategoryAPI(reqDate.value)
+  goodList.value=[...goodList.value,...res.result.items]
+  //加载完毕 停止监听
+  if(res.result.items.length===0){
+    disabled.value=true
+  }
 }
 </script> 
 
