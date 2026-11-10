@@ -15,7 +15,7 @@
         <el-tab-pane label="最高人气" name="orderNum"></el-tab-pane>
         <el-tab-pane label="评论最多" name="evaluateNum"></el-tab-pane>
       </el-tabs>
-      <div class="body" v-infinite-scroll="load" :infinite-scroll-disabled="disabled">
+      <div class="body" v-infinite-scroll="load" :infinite-scroll-disabled="disabled">//前者为滚动监听，到页面底部后执行load函数，后者为停止绑定
          <!-- 商品列表-->
         <GoodsItem v-for="goods in goodList" :goods="goods" :key="goods.id"/>
       </div>
