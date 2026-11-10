@@ -10,7 +10,7 @@
       </el-breadcrumb>
     </div>
     <div class="sub-container">
-      <el-tabs>
+      <el-tabs v-model="reqDate.sortField" @tab-change="tabChange">//em-plus的组件库里面的方法
         <el-tab-pane label="最新商品" name="publishTime"></el-tab-pane>
         <el-tab-pane label="最高人气" name="orderNum"></el-tab-pane>
         <el-tab-pane label="评论最多" name="evaluateNum"></el-tab-pane>
@@ -29,6 +29,7 @@ import {getCategoryFilterAPI,getSubCategoryAPI} from '@/apis/category'
 import { onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import GoodsItem from '../Home/components/GoodsItem.vue'
+
 //面包屑导航数据
 const categoryDate=ref({})
 const route=useRoute()
@@ -51,7 +52,12 @@ const getGoodList=async ()=>{
   goodList.value=res.result.items
 }
 onMounted(()=>getGoodList())
-</script>
+
+const tabChange=()=>{
+  reqDate.value.page=1//将页数重置为1，然后重新调用商品列表数据
+  getGoodList()
+}
+</script> 
 
 <style lang="scss" scoped>
 .bread-container {
