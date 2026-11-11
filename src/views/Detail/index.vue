@@ -3,6 +3,7 @@ import { getDetail } from '@/apis/detail';
 import { useRoute } from 'vue-router';
 import {ref,onMounted} from 'vue'
 import Hot from './components/Hot.vue';
+import Imgview from '@/components/Imgview/index.vue'
 
 const goods=ref({})
 const route=useRoute()
@@ -33,7 +34,7 @@ onMounted(()=>getGoods())
           <div class="goods-info">
             <div class="media">
               <!-- 图片预览区 -->
-
+              <Imgview/>
               <!-- 统计数量 -->
               <ul class="goods-sales">
                 <li>
