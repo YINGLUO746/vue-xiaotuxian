@@ -21,6 +21,8 @@ const enterhandler=(i)=>{
 const left=ref(0)
 const top=ref(0)
 const show=ref(false)
+const positionX=ref(0)
+const positionY=ref(0)
 //1.获取鼠标相对位置
 const target=ref(null)
 const {elementX,elementY,isOutside}=useMouseInElement(target)
@@ -56,6 +58,9 @@ watch([elementX,elementY,isOutside],()=>{
     if(elementY.value<100){
         top.value=0
     }
+    //放大图的显示
+    positionX.value=-left.value*2
+    positionY.value=-top.value*2
 })
 
 </script>
@@ -67,7 +72,7 @@ watch([elementX,elementY,isOutside],()=>{
     <div class="middle" ref="target">
       <img :src="imageList[activeIndex]" alt="" />
       <!-- 蒙层小滑块 -->
-      <div v-if="show" class="layer" :style="{ left: `${left}px`, top: `${top}px` }"></div>
+      <div v-show="show" class="layer" :style="{ left: `${left}px`, top: `${top}px` }"></div>
     </div>
     <!-- 小图列表 -->
     <ul class="small">
@@ -78,11 +83,11 @@ watch([elementX,elementY,isOutside],()=>{
     <!-- 放大镜大图 -->
     <div class="large" :style="[
       {
-        backgroundImage: `url(${imageList[0]})`,
-        backgroundPositionX: `0px`,
-        backgroundPositionY: `0px`,
+        backgroundImage: `url(${imageList[activeIndex]})`,
+        backgroundPositionX: `${positionX}px`,
+        backgroundPositionY: `${positionY}px`,
       },
-    ]" v-show="false"></div>
+    ]" v-show="show"></div>
   </div>
 </template>
 
