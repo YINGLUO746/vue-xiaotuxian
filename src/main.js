@@ -5,7 +5,8 @@ import { createPinia } from 'pinia'
 
 //1.懒加载
 import { lazyPlugin } from '@/directives/index'
-
+//全局组件
+import { componentPlugin } from './components'
 
 import ElementPlus from 'element-plus'
 // Element Plus 组件样式（配合 vite.config.js 里的 additionalData 自定义主题）
@@ -21,5 +22,6 @@ app.use(pinia)
 app.use(router)
 app.use(ElementPlus)
 app.use(lazyPlugin)
+app.use(componentPlugin)
 app.mount('#app')
 

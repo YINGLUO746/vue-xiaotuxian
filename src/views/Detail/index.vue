@@ -3,7 +3,6 @@ import { getDetail } from '@/apis/detail';
 import { useRoute } from 'vue-router';
 import {ref,onMounted} from 'vue'
 import Hot from './components/Hot.vue';
-import Imgview from '@/components/Imgview/index.vue'
 
 const goods=ref({})
 const route=useRoute()
@@ -13,6 +12,10 @@ const getGoods=async ()=>{
 }
 onMounted(()=>getGoods())
 
+//sku
+const skuChange=()=>{
+
+}
 </script>
 
 <template>
@@ -34,7 +37,7 @@ onMounted(()=>getGoods())
           <div class="goods-info">
             <div class="media">
               <!-- 图片预览区 -->
-              <Imgview/>
+              <XtxImgview :image-list="goods.mainPictures"/>
               <!-- 统计数量 -->
               <ul class="goods-sales">
                 <li>
@@ -83,7 +86,7 @@ onMounted(()=>getGoods())
                 </dl>
               </div>
               <!-- sku组件 -->
-
+              <XtxSKU :goods="goods" @change="skuChange"/>
               <!-- 数据组件 -->
 
               <!-- 按钮组件 -->
