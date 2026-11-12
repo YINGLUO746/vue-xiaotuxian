@@ -5,7 +5,7 @@
         <template v-if="userStore.userInfo.token">
           <li><a href="javascript:;""><i class="iconfont icon-user"></i>{{userStore.userInfo.account}}</a></li>
           <li>
-            <el-popconfirm title="确认退出吗?" confirm-button-text="确认" cancel-button-text="取消">
+            <el-popconfirm @confirm="confirm" title="确认退出吗?" confirm-button-text="确认" cancel-button-text="取消">
               <template #reference>
                 <a href="javascript:;">退出登录</a>
               </template>
@@ -26,10 +26,15 @@
 
 
 <script setup>
-import router from '@/router';
 import { useUserStore } from '@/stores/user';
+import { useRouter } from 'vue-router';
 const userStore=useUserStore()
-
+const router=useRouter()
+//退出
+const confirm=()=>{
+  userStore.clearUserInfo()
+  router.push('/login')
+}
 </script>
 
 <style scoped lang="scss">

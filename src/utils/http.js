@@ -2,6 +2,8 @@
 import axios from "axios";
 import { ElMessage } from "element-plus";
 
+import { useUserStore } from "@/stores/user";
+
 const httpInstance = axios.create({
     baseURL: 'https://pcapi-xiaotuxian-front-devtest.itheima.net',
     timeout: 5000
@@ -10,11 +12,18 @@ const httpInstance = axios.create({
 //拦截器
 //1.axios请求拦截器
 httpInstance.interceptors.request.use(config => {
+    //从pinia获取token数据
+    const userStore = useUserStore()
+    const token = userStore.userInfo.token
+    if (token) {
+        config.headers.Authorization = `Bearer ${token}`
+    }
     return config
 }, e => Promise.reject(e))
 //2.axios响应式拦截器
 httpInstance.interceptors.response.use(res => res.data, e => {
     //统一错误提示
+
     ElMessage({
         type: 'warning',
         message: e.response.data.message
