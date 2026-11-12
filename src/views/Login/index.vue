@@ -1,9 +1,11 @@
 <script setup>
-import {loginAPI} from '@/apis/user'
 import { ElMessage } from 'element-plus';
 import { useRouter } from 'vue-router';
+import { useUserStore } from '@/stores/user';
 //表单校验（账户名+密码）
 import { ref } from 'vue';
+import useStore from 'element-plus/es/components/table/src/store/index.mjs';
+const userStore=useUserStore()
 //1.表单对象
 const form=ref({
   account:'',
@@ -31,7 +33,7 @@ const rules={
         }
       },
       trigger: 'change'
-    }
+    }  
   ]
 }
 //获取form实例做统一校验
@@ -43,7 +45,7 @@ const dologin=()=>{
     //所有表单都通过校验，valid==true
     //登录
     if(valid){
-     const res=await loginAPI({account,password})
+     userStore.getUserInfo({account,password})
      //1.提示用户
      ElMessage({type:'success',message:'登录成功'})
      //2.跳转首页
