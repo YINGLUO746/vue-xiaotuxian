@@ -19,7 +19,7 @@
         <input type="text" placeholder="搜一搜">
       </div>
       <!-- 头部购物车 -->
-      
+      <HeaderCart/>
     </div>
   </header>
 </template>
@@ -27,6 +27,7 @@
 <script setup>
 //将数据统一用pinia进行管理，减少获取请求，增加性能
 import { useCategoryStore } from "@/stores/Category.js";
+import HeaderCart from "./HeaderCart.vue";
 //使用pinia的数据
 const CategoryStore=useCategoryStore()
 
