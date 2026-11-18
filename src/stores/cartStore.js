@@ -81,6 +81,7 @@ export const useCartStore = defineStore('cart', () => {
         isAll,
         selectedCount,
         selectedPrice,
+        updateCartList,
         clearCart,
         allCheck,
         addCart,
