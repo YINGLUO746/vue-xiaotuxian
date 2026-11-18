@@ -1,28 +1,51 @@
 //购物车模块
 import { defineStore } from "pinia";
 import { computed, ref } from "vue";
+import { useUserStore } from "./userStore";
+import { insertCartAPI, findNewCartListAPI, delCartAPI } from "@/apis/cart";
 
 export const useCartStore = defineStore('cart', () => {
+    const userStore = useUserStore()
+    const isLogin = computed(() => userStore.userInfo.token)
+    const updateCartList = async () => {
+        const res = await findNewCartListAPI()
+        cartList.value = res.result
+    }
     //1.定义state
     const cartList = ref([])
     //2.定义action
-    const addCart = (goods) => {
-        //购物车操作
-        //已添加过:count+相应数量
-        //没有添加过:直接push
-        const item = cartList.value.find((item) => goods.skuId === item.skuId)
-        if (item) {
-            item.count += goods.count;
+    const addCart = async (goods) => {
+        const { skuId, count } = goods
+        //登录状态检查
+        if (isLogin) {
+            await insertCartAPI({ skuId, count })
+            updateCartList()
         }
         else {
-            cartList.value.push(goods)
+            //购物车操作
+            //已添加过:count+相应数量
+            //没有添加过:直接push
+            const item = cartList.value.find((item) => goods.skuId === item.skuId)
+            if (item) {
+                item.count += goods.count;
+            }
+            else {
+                cartList.value.push(goods)
+            }
         }
+
     }
     //删除购物车物品
-    const delCart = (skuId) => {
-        //找到要删除项的下标
-        const idx = cartList.value.findIndex((item) => skuId === item.skuId)
-        cartList.value.splice(idx, 1)
+    const delCart = async (skuId) => {
+        if (isLogin.value) {
+            await delCartAPI([skuId])
+            updateCartList()
+        } else {
+            //找到要删除项的下标
+            const idx = cartList.value.findIndex((item) => skuId === item.skuId)
+            cartList.value.splice(idx, 1)
+        }
+
     }
     //全选功能
     const allCheck = (selected) => {

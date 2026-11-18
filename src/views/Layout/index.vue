@@ -15,7 +15,7 @@ import LayoutFooter  from "./components/LayoutFooter.vue";
 import LayoutFixnav from "./components/LayoutFixnav.vue";
 
 //触发获取导航列表action
-import { useCategoryStore } from "@/stores/Category.js";
+import { useCategoryStore } from "@/stores/CategoryStore.js";
 import { onMounted } from "vue";
 
 const CategoryStore=useCategoryStore()

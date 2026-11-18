@@ -19,7 +19,7 @@
 
 <script setup>
 import { useScroll } from '@vueuse/core'
-import { useCategoryStore } from "@/stores/Category.js";
+import { useCategoryStore } from "@/stores/CategoryStore.js";
 //获取当前窗口距离顶部的高度,并进行解构
 const {y}=useScroll(window)
 //使用pinia的数据

@@ -28,7 +28,7 @@
 </template>
 
 <script setup>
-import { useCategoryStore } from '@/stores/Category';
+import { useCategoryStore } from '@/stores/CategoryStore';
 const CategoryStore=useCategoryStore()
 </script>
 

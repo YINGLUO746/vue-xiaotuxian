@@ -1,7 +1,7 @@
 <script setup>
 import { ElMessage } from 'element-plus';
 import { useRouter } from 'vue-router';
-import { useUserStore } from '@/stores/user';
+import { useUserStore } from '@/stores/userStore';
 //表单校验（账户名+密码）
 import { ref } from 'vue';
 import useStore from 'element-plus/es/components/table/src/store/index.mjs';
