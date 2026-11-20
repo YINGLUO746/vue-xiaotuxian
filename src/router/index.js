@@ -8,6 +8,8 @@ import Detail from '@/views/Detail/index.vue'
 import CartList from '@/views/CartList/index.vue'
 import Checkout from '@/views/Checkout/index.vue'
 import pay from '@/views/pay/index.vue'
+import PayBack from '@/views/pay/PayBack.vue'
+
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
@@ -43,6 +45,10 @@ const router = createRouter({
                 {
                     path: 'pay',
                     component: pay
+                },
+                {
+                    path: 'paycallback', // 注意路径，必须是paycallback
+                    component: PayBack
                 },
 
             ]

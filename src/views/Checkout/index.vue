@@ -102,7 +102,7 @@ const creatBill=async ()=>{
                     </div>
                   </a>
                 </td>
-                <td>&yen;{{ i.price }}</td>
+                <td>&yen;{{ i.count}}</td>
                 <td>{{ i.price }}</td>
                 <td>&yen;{{ i.totalPrice }}</td>
                 <td>&yen;{{ i.totalPayPrice }}</td>
