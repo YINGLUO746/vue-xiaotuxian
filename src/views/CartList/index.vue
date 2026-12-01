@@ -1,14 +1,12 @@
 <script setup>
 import { useCartStore } from '@/stores/cartStore';
+import { useCartCheckout } from '@/composables/useCartCheckout';
 const cartStore=useCartStore()
+const { checking, goCheckout } = useCartCheckout()
 
 //单选回调
-const singleCheck=(i,selected)=>{
-    cartStore.singleCheck(i.skuId,selected)
-}
-const allCheck=(selected)=>{
-    cartStore.allCheck(selected)
-}
+const singleCheck = (i, selected) => cartStore.singleCheck(i.skuId, selected)
+const allCheck = (selected) => cartStore.allCheck(selected)
 
 </script>
 
@@ -85,7 +83,7 @@ const allCheck=(selected)=>{
           <span class="red">¥ {{cartStore.selectedPrice.toFixed(2)}} </span>
         </div>
         <div class="total">
-          <el-button size="large" type="primary" @click="$router.push('/checkout')">下单结算</el-button>
+          <el-button size="large" type="primary" :loading="checking" @click="goCheckout">下单结算</el-button>
         </div>
       </div>
     </div>

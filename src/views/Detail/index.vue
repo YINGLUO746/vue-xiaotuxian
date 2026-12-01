@@ -1,5 +1,6 @@
 <script setup>
-import { getDetail } from '@/apis/detail';
+import { getDetail} from '@/apis/detail';
+import { useSkuStock } from '@/composables/useSkuStock.js';
 import { useCartStore } from '@/stores/cartStore.js';
 import { useRoute } from 'vue-router';
 import {ref,onMounted} from 'vue'
@@ -14,21 +15,29 @@ const getGoods=async ()=>{
 }
 onMounted(()=>getGoods())
 
-//sku规格
+//sku规格选择 + 库存校验
 let skuObj={}
+const { addCartDisabled, canBuy, tipText, tipType, validateSku } = useSkuStock()
 const skuChange=(sku)=>{
   skuObj=sku
+  validateSku(sku)
 }
 
 //count
 const count=ref(1)
-const countChange=(count)=>{
 
-}
 //添加购物车
 const cartStore=useCartStore()
 const addCart=()=>{
-  if(skuObj.skuId){
+ 
+    if (!skuObj.skuId) {
+        ElMessage.warning('请选择完整规格')
+        return
+    }
+    if (!canBuy.value) {
+        ElMessage.warning(tipText.value || '该商品暂时无法购买')
+        return
+    }
     cartStore.addCart({
       id:goods.value.id,
       name:goods.value.name,
@@ -39,10 +48,6 @@ const addCart=()=>{
       attrsText:skuObj.specsText,//商品规格文本
       selected:true//商品是否选中
     })
-  }
-  else{
-    ElMessage.warning('请选择规格')
-  }
 }
 </script>
 
@@ -115,11 +120,15 @@ const addCart=()=>{
               </div>
               <!-- sku组件 -->
               <XtxSKU :goods="goods" @change="skuChange"/>
+              <!-- 库存提示 -->
+              <div class="stock-tip" v-if="tipText">
+                <span :class="tipType">{{ tipText }}</span>
+              </div>
               <!-- 数据组件 -->
-               <el-input-number v-model="count" @change="countChange" />
+               <el-input-number v-model="count" :min="1" :max="skuInfo?.stock || 1" />
               <!-- 按钮组件 -->
               <div>
-                <el-button size="large" class="btn" @click="addCart">
+                <el-button size="large" class="btn" :disabled="addCartDisabled" @click="addCart">
                   加入购物车
                 </el-button>
               </div>
@@ -398,5 +407,13 @@ const addCart=()=>{
 
 .bread-container {
   padding: 25px 0;
+}
+.stock-tip {
+  margin-top: 12px;
+  font-size: 14px;
+
+  .loading { color: #999; }
+  .error { color: $priceColor; }
+  .ok { color: $xtxColor; }
 }
 </style>
