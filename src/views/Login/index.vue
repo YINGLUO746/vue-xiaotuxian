@@ -4,7 +4,6 @@ import { useRouter } from 'vue-router';
 import { useUserStore } from '@/stores/userStore';
 //表单校验（账户名+密码）
 import { ref } from 'vue';
-import useStore from 'element-plus/es/components/table/src/store/index.mjs';
 const userStore=useUserStore()
 //1.表单对象
 const form=ref({

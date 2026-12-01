@@ -376,7 +376,6 @@ const creatBill=async ()=>{
     &.active,
     &:hover {
       border-color: $xtxColor;
-      background: lighten($xtxColor, 50%);
     }
 
     >ul {

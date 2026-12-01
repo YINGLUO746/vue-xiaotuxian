@@ -17,9 +17,9 @@ export const useCartStore = defineStore('cart', () => {
     const addCart = async (goods) => {
         const { skuId, count } = goods
         //登录状态检查
-        if (isLogin) {
+        if (isLogin.value) {
             await insertCartAPI({ skuId, count })
-            updateCartList()
+            await updateCartList()
         }
         else {
             //购物车操作
@@ -39,7 +39,7 @@ export const useCartStore = defineStore('cart', () => {
     const delCart = async (skuId) => {
         if (isLogin.value) {
             await delCartAPI([skuId])
-            updateCartList()
+            await updateCartList()
         } else {
             //找到要删除项的下标
             const idx = cartList.value.findIndex((item) => skuId === item.skuId)
