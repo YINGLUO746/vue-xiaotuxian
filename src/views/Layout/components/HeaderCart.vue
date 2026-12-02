@@ -1,16 +1,32 @@
 <script setup>
 import { useCartStore } from '@/stores/cartStore';
+import { ref,onMounted, onUnmounted } from 'vue';
 const cartStore=useCartStore()//创建数据实例
+
+//防抖实现:延迟关闭(定时器)
+const visible=ref(false)
+let timer=null
+const show=()=>{
+  clearTimeout(timer)
+  visible.value=true
+}
+const hide=()=>{
+  clearTimeout(timer)
+  timer=setTimeout(()=>{
+    visible.value=false
+  },150)
+}
+onUnmounted(()=>clearTimeout(timer))
+
 </script>
 
 <template>
-  <div class="cart">
+  <div class="cart" @mouseenter="show" @mouseleave="hide">
     <a class="curr" href="javascript:;">
       <i class="iconfont icon-cart"></i><em v-if="cartStore.cartList.length">{{ cartStore.cartList.length }}</em>
     </a>
-    <div class="layer">
+    <div class="layer" :class="{show:visible}">
       <div class="list">
-        
         <div class="item" v-for="i in cartStore.cartList" :key="i">
           <RouterLink to="">
             <img :src="i.picture" alt="" />
@@ -71,14 +87,6 @@ const cartStore=useCartStore()//创建数据实例
       font-family: Arial;
     }
   }
-
-  &:hover {
-    .layer {
-      opacity: 1;
-      transform: none;
-    }
-  }
-
   .layer {
     opacity: 0;
     transition: all 0.4s 0.2s;
@@ -92,6 +100,11 @@ const cartStore=useCartStore()//创建数据实例
     background: #fff;
     border-radius: 4px;
     padding-top: 10px;
+
+    &.show{
+      opacity: 1;
+      transform: none;
+    }
 
     &::before {
       content: "";
