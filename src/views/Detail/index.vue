@@ -125,7 +125,7 @@ const addCart=()=>{
                 <span :class="tipType">{{ tipText }}</span>
               </div>
               <!-- 数据组件 -->
-               <el-input-number v-model="count" :min="1" :max="skuInfo?.stock || 1" />
+               <el-input-number v-model="count" :min="1" />
               <!-- 按钮组件 -->
               <div>
                 <el-button size="large" class="btn" :disabled="addCartDisabled" @click="addCart">

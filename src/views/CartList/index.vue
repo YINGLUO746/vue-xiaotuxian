@@ -7,7 +7,7 @@ const { checking, goCheckout } = useCartCheckout()
 //单选回调
 const singleCheck = (i, selected) => cartStore.singleCheck(i.skuId, selected)
 const allCheck = (selected) => cartStore.allCheck(selected)
-
+const delCart=(i)=>cartStore.delCart(i.skuId)
 </script>
 
 <template>
