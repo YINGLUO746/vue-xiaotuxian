@@ -60,7 +60,6 @@ export function useSkuStock() {
     // 竞态守卫：用户快速点击不同规格时，旧请求可能会在后面返回
     //用递增的id保证只有最后一次的请求写入状态
     let reqId = 0
-
     const validateSku = async (sku) => {
         if (!sku || !sku.skuId) {
             skuInfo.value = { skuId: '', stock: 0, isEffective: false, status: STATUS.IDLE }

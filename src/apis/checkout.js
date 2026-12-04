@@ -15,3 +15,12 @@ export const creatBillAPI = (data) => {
         data
     })
 }
+
+//添加收货地址
+export const addAddressAPI = (data) => {
+    return httpInstance({
+        url: '/member/address',
+        method: "POST",
+        data
+    })
+}
