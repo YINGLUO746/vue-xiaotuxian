@@ -3,7 +3,7 @@ import { getDetail} from '@/apis/detail';
 import { useSkuStock } from '@/composables/useSkuStock.js';
 import { useCartStore } from '@/stores/cartStore.js';
 import { useRoute } from 'vue-router';
-import {ref,onMounted} from 'vue'
+import {ref,onMounted,watch} from 'vue'
 import Hot from './components/Hot.vue';
 import { ElMessage } from 'element-plus';
 
@@ -49,6 +49,14 @@ const addCart=()=>{
       selected:true//商品是否选中
     })
 }
+//热榜点击切换商品页
+//监听
+watch(()=>route.params.id,()=>{
+  getGoods()//重新拉取商品
+  skuObj={}//清掉旧规格
+  count.value=1//数量重置1
+  validateSku({})//库存状态重置
+})
 </script>
 
 <template>

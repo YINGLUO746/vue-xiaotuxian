@@ -1,7 +1,7 @@
 <script setup>
 import { fetchHotGoodsAPI } from '@/apis/detail'; 
 import { useRoute } from 'vue-router';
-import {ref,onMounted, computed} from 'vue'
+import {ref, computed,watch, onMounted} from 'vue'
 
 //设计props参数 适配不同的title和数据
 const props=defineProps({
@@ -26,6 +26,7 @@ const getHot=async ()=>{
     hotList.value=res.result
 }
 onMounted(()=>getHot())
+watch(()=>route.params.id,()=>getHot())
 
 </script>
 
@@ -34,7 +35,7 @@ onMounted(()=>getHot())
   <div class="goods-hot">
     <h3>{{title}}</h3>
     <!-- 商品区块 -->
-    <RouterLink to="/" class="goods-item" v-for="item in hotList" :key="item.id">
+    <RouterLink :to="`/detail/${item.id}`" class="goods-item" v-for="item in hotList" :key="item.id">
       <img :src="item.picture" alt="" />
       <p class="name ellipsis">{{item.name}}</p>
       <p class="desc ellipsis">{{item.desc}}</p>
