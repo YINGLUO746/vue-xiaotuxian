@@ -1,28 +1,32 @@
 <script setup>
-import { getCheckoutAPI ,creatBillAPI,addAddressAPI} from '@/apis/checkout';
-import {useRouter} from 'vue-router';
+import { getCheckoutAPI ,creatBillAPI} from '@/apis/checkout';
+import {useRouter, useRoute} from 'vue-router';
 import { ref,onMounted } from 'vue';
 import { useCartStore } from '@/stores/cartStore';
-import { ElMessage } from 'element-plus';
 
 const router=useRouter()
+const route=useRoute()
 const cartStore=useCartStore()
 const checkInfo = ref({})  // 订单对象
 const curAddress = ref({}) // 地址对象
 const getCheckInfo=async()=>{
     const res=await getCheckoutAPI()
     checkInfo.value=res.result
-    //适配默认地址
-    //从地址列表中筛选isDefault===0那一项
-    const item=checkInfo.value.userAddresses.find(item=>item.isDefault===0)
-    curAddress.value=item
+    const list=checkInfo.value.userAddresses||[]
+    //从地址页选好地址回来时带着 addressId，优先用它
+    const picked=route.query.addressId
+        ? list.find(item=>item.id===route.query.addressId)
+        : null
+    //否则用默认地址（isDefault===0）
+    curAddress.value=picked||list.find(item=>item.isDefault===0)
 }
 onMounted(()=>getCheckInfo())
 
-//切换地址功能模块
-//控制弹框打开
+//切换 / 添加地址都交给地址管理页处理
+
+
+//切换地址弹窗（就地选择，不跳页）
 const showDiolog=ref(false)
-//切换地址
 const activeAddresses=ref({})
 const switchAddresses=(item)=>{
     activeAddresses.value=item
@@ -30,44 +34,6 @@ const switchAddresses=(item)=>{
 const confirm=()=>{
     curAddress.value=activeAddresses.value
     showDiolog.value=false
-}
-//添加地址功能模块
-const addFlag=ref(false)
-//表单
-const addForm = ref({
-  receiver: '',
-  contact: '',
-  address: '',
-  isDefault: 1 //0 = 默认地址，1 = 非默认
-})
-//后端要求传省市区编码，但没有地区接口，这里固定为北京市东城区
-const REGION = { provinceCode: '110000', cityCode: '110100', countyCode: '110101' }
-
-const openAdd = () => {
-  addFlag.value = true
-}
-const submitAddress = async () => {
-  const { receiver, contact, address, isDefault } = addForm.value
-  if (!receiver || !contact || !address) {
-    ElMessage.warning('请填写完整的收货信息')
-    return
-  }
-  await addAddressAPI({
-    receiver,
-    contact,
-    address,
-    isDefault,
-    ...REGION
-  })
-  ElMessage.success('添加成功')
-  addFlag.value = false
-  addForm.value = {
-    receiver: '',
-    contact: '',
-    address: '',
-    isDefault: 1
-  }
-  await getCheckInfo()//重新拉订单信息，新地址会出现在 userAddresses 里
 }
 
 
@@ -116,7 +82,7 @@ const creatBill=async ()=>{
             </div>
             <div class="action">
               <el-button size="large" @click="showDiolog = true">切换地址</el-button>
-              <el-button size="large" @click="openAdd">添加地址</el-button>
+              <el-button size="large" @click="$router.push('/member/address?from=checkout')">地址管理</el-button>
             </div>
           </div>
         </div>
@@ -196,45 +162,22 @@ const creatBill=async ()=>{
     </div>
   </div>
   <!-- 切换地址 -->
-   <el-dialog v-model="showDiolog" title="切换收货地址" width="30%" center>
-        <div class="addressWrapper">
-            <div class="text item" :class="{ active :activeAddresses.id===item.id}" @click="switchAddresses(item)" v-for="item in checkInfo.userAddresses"  :key="item.id">
-                <ul>
-                    <li><span>收<i />货<i />人：</span>{{ item.receiver }} </li>
-                    <li><span>联系方式：</span>{{ item.contact }}</li>
-                    <li><span>收货地址：</span>{{ item.fullLocation + item.address }}</li>
-                </ul>
-            </div>
-        </div>
-         <template #footer>
-            <span class="dialog-footer">
-                <el-button>取消</el-button>
-                <el-button type="primary" @click="confirm">确定</el-button>
-            </span>
-        </template>
-    </el-dialog>
-  <!-- 添加地址 -->
-   <el-dialog v-model="addFlag" title="添加收货地址" width="30%" center>
-    <el-form :model="addForm" label-width="80px">
-        <el-form-item label="收货人">
-          <el-input v-model="addForm.receiver" />
-        </el-form-item>
-        <el-form-item label="联系方式">
-          <el-input v-model="addForm.contact" maxlength="11" />
-        </el-form-item>
-        <el-form-item label="所在地区">
-          <el-input model-value="北京市 / 北京市 / 东城区" disabled />
-        </el-form-item>
-        <el-form-item label="详细地址">
-          <el-input v-model="addForm.address" type="textarea" :rows="2" />
-        </el-form-item>
-        <el-form-item label="设为默认">
-          <el-switch v-model="addForm.isDefault" :active-value="0" :inactive-value="1" />
-        </el-form-item>
-    </el-form>
+  <el-dialog v-model="showDiolog" title="切换收货地址" width="30%" center>
+    <div class="addressWrapper">
+      <div class="text item" :class="{ active: activeAddresses.id === item.id }" @click="switchAddresses(item)"
+        v-for="item in checkInfo.userAddresses" :key="item.id">
+        <ul>
+          <li><span>收<i />货<i />人：</span>{{ item.receiver }} </li>
+          <li><span>联系方式：</span>{{ item.contact }}</li>
+          <li><span>收货地址：</span>{{ item.fullLocation + item.address }}</li>
+        </ul>
+      </div>
+    </div>
     <template #footer>
-      <el-button @click="addFlag = false">取消</el-button>
-      <el-button type="primary" @click="submitAddress">确定</el-button>
+      <span class="dialog-footer">
+        <el-button @click="showDiolog = false">取消</el-button>
+        <el-button type="primary" @click="confirm">确定</el-button>
+      </span>
     </template>
   </el-dialog>
 </template>

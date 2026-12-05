@@ -12,6 +12,7 @@ import PayBack from '@/views/pay/PayBack.vue'
 import Member from '@/views/Member/index.vue'
 import UserInfo from '@/views/Member/components/UserInfo.vue'
 import UserOrder from '@/views/Member/components/UserOrder.vue'
+import UserAddress from '@/views/Member/components/UserAddress.vue'
 
 
 const router = createRouter({
@@ -60,6 +61,10 @@ const router = createRouter({
                         {
                             path: '',
                             component: UserInfo
+                        },
+                        {
+                            path: 'address',
+                            component: UserAddress
                         },
                         {
                             path: 'order',
