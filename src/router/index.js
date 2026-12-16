@@ -1,18 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import Login from '@/views/Login/index.vue'
 import Layout from '@/views/Layout/index.vue'
-import Home from '@/views/Home/index.vue'
-import Category from '@/views/Category/index.vue'
-import SubCategory from '@/views/SubCategory/index.vue'
-import Detail from '@/views/Detail/index.vue'
-import CartList from '@/views/CartList/index.vue'
-import Checkout from '@/views/Checkout/index.vue'
-import pay from '@/views/pay/index.vue'
-import PayBack from '@/views/pay/PayBack.vue'
-import Member from '@/views/Member/index.vue'
-import UserInfo from '@/views/Member/components/UserInfo.vue'
-import UserOrder from '@/views/Member/components/UserOrder.vue'
-import UserAddress from '@/views/Member/components/UserAddress.vue'
+
 
 
 const router = createRouter({
@@ -24,51 +12,51 @@ const router = createRouter({
             children: [
                 {
                     path: '',
-                    component: Home
+                    component: () => import('@/views/Home/index.vue')
                 },
                 {
                     path: 'category/:id',
-                    component: Category
+                    component: () => import('@/views/Category/index.vue')
                 },
                 {
                     path: 'category/sub/:id',
-                    component: SubCategory
+                    component: () => import('@/views/SubCategory/index.vue')
                 },
                 {
                     path: 'detail/:id',
-                    component: Detail
+                    component: () => import('@/views/Detail/index.vue')
                 },
                 {
                     path: 'cartlist',
-                    component: CartList
+                    component: () => import('@/views/CartList/index.vue')
                 },
                 {
                     path: 'checkout',
-                    component: Checkout
+                    component: () => import('@/views/Checkout/index.vue')
                 },
                 {
                     path: 'pay',
-                    component: pay
+                    component: () => import('@/views/pay/index.vue')
                 },
                 {
                     path: 'paycallback', // 注意路径，必须是paycallback
-                    component: PayBack
+                    component: () => import('@/views/pay/PayBack.vue')
                 },
                 {
                     path: 'member',
-                    component: Member,
+                    component: () => import('@/views/Member/index.vue'),
                     children: [
                         {
                             path: '',
-                            component: UserInfo
+                            component: () => import('@/views/Member/components/UserInfo.vue')
                         },
                         {
                             path: 'address',
-                            component: UserAddress
+                            component: () => import('@/views/Member/components/UserAddress.vue')
                         },
                         {
                             path: 'order',
-                            component: UserOrder
+                            component: () => import('@/views/Member/components/UserOrder.vue')
                         }
                     ]
                 },
@@ -78,7 +66,7 @@ const router = createRouter({
         },
         {
             path: '/login',
-            component: Login
+            component: () => import('@/views/Login/index.vue')
         }
     ],
     //路由滚动行为定制
