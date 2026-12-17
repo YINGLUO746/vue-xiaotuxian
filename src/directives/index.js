@@ -1,5 +1,5 @@
 
-//懒加载
+//图片懒加载
 import { useIntersectionObserver } from '@vueuse/core'
 export const lazyPlugin = {
     install(app) {
@@ -11,11 +11,17 @@ export const lazyPlugin = {
                     ([{ isIntersecting }]) => {
                         // console.log(isIntersecting);//测试图片是否在视口时加载
                         if (isIntersecting) {
-                            el.src = binding.value
+                            if (binding.value) {
+                                el.src = binding.value
+                            }
                             stop()
                         }
                     }
                 )
+                el._stopLazy = stop;
+            },
+            unmounted(el) {
+                el._stopLazy?.()//卸载时清除，避免泄露
             }
         })
     }
