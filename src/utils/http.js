@@ -26,7 +26,7 @@ httpInstance.interceptors.response.use(res => res.data, e => {
     const userStore = useUserStore()
     ElMessage({
         type: 'warning',
-        message: e.response.data.message
+        message: e.response?.data?.message || '网络异常，请稍后重试'
     })
 
     //401token失效处理

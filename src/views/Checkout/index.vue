@@ -36,7 +36,6 @@ const confirm=()=>{
     showDiolog.value=false
 }
 
-
 //创建订单
 const creatBill=async ()=>{
     const res=await creatBillAPI({
@@ -110,8 +109,8 @@ const creatBill=async ()=>{
                     </div>
                   </a>
                 </td>
-                <td>&yen;{{ i.count}}</td>
-                <td>{{ i.price }}</td>
+                <td>&yen;{{ i.price}}</td>
+                <td>{{ i.count }}</td>
                 <td>&yen;{{ i.totalPrice }}</td>
                 <td>&yen;{{ i.totalPayPrice }}</td>
               </tr>

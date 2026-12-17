@@ -2,6 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { getAddressListAPI, addAddressAPI, updateAddressAPI, deleteAddressAPI } from '@/apis/address'
+import { regionData } from '@/constants/region'
 
 //列表数据
 const list = ref([])
@@ -12,7 +13,7 @@ const getList = async () => {
     try {
         const res = await getAddressListAPI()
         list.value = res.result || []
-    } catch (e) {
+    } catch {
         //阻止异常继续冒泡
     } finally {
         loading.value = false
@@ -25,9 +26,15 @@ const sortedList = computed(() => {
     return [...list.value].sort((a, b) => a.isDefault - b.isDefault)
 })
 
-//后端要求传 6 位行政区划码，但没有地区接口，统一写死北京东城
-const REGION = { provinceCode: '110000', cityCode: '110100', countyCode: '110101' }
-const REGION_TEXT = '北京市 / 北京市 / 东城区'
+//根据省市区编码反查级联路径；老数据编码不合法时返回空数组
+const findRegionPath = (p, c, d) => {
+    const prov = regionData.find(x => x.value === p)
+    if (!prov) return []
+    const city = (prov.children || []).find(x => x.value === c)
+    if (!city) return []
+    const county = (city.children || []).find(x => x.value === d)
+    return county ? [p, c, d] : []
+}
 
 //把列表项裁剪成"提交所需字段"
 const toPayload = (a) => ({
@@ -45,13 +52,12 @@ const dialogVisible = ref(false)
 const editingId = ref('')
 const formRef = ref(null)
 const submitting = ref(false)
-//编辑时记住原地址的省市区，避免被 REGION 覆盖
-const editingRegion = ref(null)
 
 //表单模板
 const createForm = () => ({ 
     receiver: '',//收货人
     contact: '',//联系方式
+    region: [],//省市区编码 [省, 市, 区]
     address: '',//地址
     isDefault: 1 //是否默认,0为默认
 })
@@ -63,26 +69,22 @@ const rules = {
         { required: true, message: '请填写联系方式', trigger: 'blur' },
         { pattern: /^1[3-9]\d{9}$/, message: '手机号格式不正确', trigger: 'blur' }
     ],
+    region: [{ type: 'array', required: true, len: 3, message: '请选择省市区', trigger: 'change' }],
     address: [{ required: true, message: '请填写详细地址', trigger: 'blur' }]
 }
 
 const openAdd = () => {
     editingId.value = ''
-    editingRegion.value = null
     form.value = createForm()//重新创建表单
     dialogVisible.value = true
 }
 //编辑
 const openEdit = (item) => {
     editingId.value = item.id
-    editingRegion.value = {
-        provinceCode: item.provinceCode,
-        cityCode: item.cityCode,
-        countyCode: item.countyCode
-    }
     form.value = {
         receiver: item.receiver,
         contact: item.contact,
+        region: findRegionPath(item.provinceCode, item.cityCode, item.countyCode),
         address: item.address,
         isDefault: item.isDefault
     }
@@ -95,12 +97,19 @@ const submit = async () => {
 
     submitting.value = true
     try {
+        //把级联选中的 [省, 市, 区] 拆回后端要的三个字段
+        const { region, ...rest } = form.value
+        const payload = {
+            ...rest,
+            provinceCode: region[0],
+            cityCode: region[1],
+            countyCode: region[2]
+        }
         if (editingId.value) {
-            //编辑：沿用原省市区，没有才用默认的
-            await updateAddressAPI(editingId.value, { ...form.value, ...(editingRegion.value || REGION) })
+            await updateAddressAPI(editingId.value, payload)
             ElMessage.success('修改成功')
         } else {
-            await addAddressAPI({ ...form.value, ...REGION })
+            await addAddressAPI(payload)
             ElMessage.success('添加成功')
         }
         dialogVisible.value = false
@@ -168,8 +177,14 @@ const setDefault = async (item) => {
                 <el-form-item label="联系方式" prop="contact">
                     <el-input v-model="form.contact" maxlength="11" placeholder="请输入手机号" />
                 </el-form-item>
-                <el-form-item label="所在地区">
-                    <el-input :model-value="REGION_TEXT" disabled />
+                <el-form-item label="所在地区" prop="region">
+                    <el-cascader
+                        v-model="form.region"
+                        :options="regionData"
+                        :props="{ value: 'value', label: 'label', children: 'children' }"
+                        placeholder="请选择省 / 市 / 区"
+                        style="width: 100%"
+                    />
                 </el-form-item>
                 <el-form-item label="详细地址" prop="address">
                     <el-input v-model="form.address" type="textarea" :rows="2" placeholder="街道、门牌号等" />

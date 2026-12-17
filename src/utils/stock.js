@@ -16,7 +16,7 @@ export const fetchSkuStock = async (skuId) => {
             isEffective,
             error: false
         }
-    } catch (e) {
+    } catch {
         // 接口异常（401/网络等）统一当作不可购买，避免阻塞流程
         return { skuId, valid: false, stock: 0, isEffective: false, error: true }
     }

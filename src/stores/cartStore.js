@@ -62,7 +62,7 @@ export const useCartStore = defineStore('cart', () => {
         item.selected = selected
     }
     //是否全选
-    const isAll = computed(() => cartList.value.every((item) => item.selected))
+    const isAll = computed(() => cartList.value.length > 0 && cartList.value.every((item) => item.selected))
     //计算属性
     //1.总数
     const allCount = computed(() => cartList.value.reduce((a, c) => a + c.count, 0))

@@ -59,7 +59,7 @@ export function useCartCheckout(targetPath = '/checkout') {
             } else {
                 ElMessage.warning('没有可结算的商品了')
             }
-        } catch (e) {
+        } catch {
             // 用户点“取消”，或接口异常：留在购物车
         } finally {
             checking.value = false

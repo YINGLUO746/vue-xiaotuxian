@@ -1,6 +1,6 @@
 <script setup>
 import { useCartStore } from '@/stores/cartStore';
-import { ref,onMounted, onUnmounted } from 'vue';
+import { ref, onUnmounted } from 'vue';
 const cartStore=useCartStore()//创建数据实例
 
 //防抖实现:延迟关闭(定时器)
