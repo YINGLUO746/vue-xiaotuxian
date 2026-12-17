@@ -9,6 +9,7 @@ const route=useRoute()
 const cartStore=useCartStore()
 const checkInfo = ref({})  // 订单对象
 const curAddress = ref({}) // 地址对象
+const submitting = ref(false) // 提交订单中，防连点
 const getCheckInfo=async()=>{
     const res=await getCheckoutAPI()
     checkInfo.value=res.result
@@ -38,28 +39,36 @@ const confirm=()=>{
 
 //创建订单
 const creatBill=async ()=>{
-    const res=await creatBillAPI({
-        deliveryTimeType: 1,
-        payType: 1,
-        payChannel: 1,
-        buyerMessage: '',
-        goods: checkInfo.value.goods.map(item => {
-            return {
-                skuId: item.skuId,
-                count: item.count
+    if (submitting.value) {
+        return
+    }
+    submitting.value = true
+    try {
+        const res=await creatBillAPI({
+            deliveryTimeType: 1,
+            payType: 1,
+            payChannel: 1,
+            buyerMessage: '',
+            goods: checkInfo.value.goods.map(item => {
+                return {
+                    skuId: item.skuId,
+                    count: item.count
+                }
+            }),
+            addressId:curAddress.value.id
+        })
+        const orderId=res.result.id
+        router.push({
+            path:'/pay',
+            query:{
+                id:orderId
             }
-        }),
-        addressId:curAddress.value.id
-    })
-    const orderId=res.result.id
-    router.push({
-        path:'/pay',
-        query:{
-            id:orderId
-        }
-    })
-    //更新购物车
-    cartStore.updateCartList()
+        })
+        //更新购物车
+        cartStore.updateCartList()
+    } finally {
+        submitting.value = false   //成功失败都要解锁
+    }
 }
 </script>
 
@@ -155,7 +164,7 @@ const creatBill=async ()=>{
         </div>
         <!-- 提交订单 -->
         <div class="submit">
-          <el-button @click="creatBill" type="primary" size="large" >提交订单</el-button>
+          <el-button @click="creatBill" type="primary" size="large" :loading="submitting">提交订单</el-button>
         </div>
       </div>
     </div>
