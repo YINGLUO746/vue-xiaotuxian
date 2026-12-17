@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import Layout from '@/views/Layout/index.vue'
+import { useUserStore } from '@/stores/userStore'
 
 
 
@@ -82,4 +83,22 @@ const router = createRouter({
     }
 })
 
+//登录守卫
+const AUTH_PATHS = ['/member', '/checkout', '/pay']//需要登录的路径
+const needAuth = (path) => AUTH_PATHS.some(p => path === p || path.startsWith(p + '/'))//防止把支付宝页面拦截
+
+router.beforeEach((to) => {
+    if (!needAuth(to.path)) {//不需要登录的页面直接放行
+        return
+    }
+    const userStore = useUserStore()
+    if (!userStore.userInfo.token) {//判断带不带token
+        return {
+            path: '/login',
+            query: {
+                redirect: to.fullPath
+            }
+        }
+    }
+})
 export default router

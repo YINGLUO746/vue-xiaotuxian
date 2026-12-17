@@ -1,6 +1,6 @@
 <script setup>
 import { ElMessage } from 'element-plus';
-import { useRouter } from 'vue-router';
+import { useRoute,useRouter } from 'vue-router';
 import { useUserStore } from '@/stores/userStore';
 //表单校验（账户名+密码）
 import { ref } from 'vue';
@@ -38,18 +38,21 @@ const rules={
 //获取form实例做统一校验
 const formRef=ref(null)
 const router=useRouter()
+const route=useRoute()
+
 const dologin=()=>{
   const {account,password}=form.value
   formRef.value.validate(async (valid)=>{
     //所有表单都通过校验，valid==true
     //登录
-    if(valid){
-     userStore.getUserInfo({account,password})
+    if(!valid){
+      return
+    }
+     await userStore.getUserInfo({account,password})
      //1.提示用户
      ElMessage({type:'success',message:'登录成功'})
-     //2.跳转首页
-     router.replace({path:'/'})
-    }
+     //2.跳转首页/登录前页面
+     router.replace(route.query.redirect||'/')
   })
 }
 
