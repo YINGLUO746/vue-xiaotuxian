@@ -38,3 +38,24 @@ export const mergeCartAPI = (data) => {
         data
     })
 }
+
+//购物车数量/勾选情况更新
+export const updateCartAPI = (skuId, data) => {
+    return httpInstance({
+        url: `/member/cart/${skuId}`,
+        method: 'PUT',
+        data//{count,selected}
+    })
+}
+
+//全选/取消全选
+export const selectedAllCartAPI = (selected, ids) => {
+    return httpInstance({
+        url: `/member/cart/selected`,
+        method: 'PUT',
+        data: {
+            selected,
+            ids
+        }
+    })
+}

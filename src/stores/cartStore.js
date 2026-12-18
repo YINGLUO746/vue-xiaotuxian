@@ -2,7 +2,7 @@
 import { defineStore } from "pinia";
 import { computed, ref } from "vue";
 import { useUserStore } from "./userStore";
-import { insertCartAPI, findNewCartListAPI, delCartAPI } from "@/apis/cart";
+import { insertCartAPI, findNewCartListAPI, delCartAPI, updateCartAPI, selectedAllCartAPI } from "@/apis/cart";
 
 export const useCartStore = defineStore('cart', () => {
     const userStore = useUserStore()
@@ -51,15 +51,53 @@ export const useCartStore = defineStore('cart', () => {
     const clearCart = () => {
         cartList.value = []
     }
-    //全选功能
-    const allCheck = (selected) => {
+    //全选功能（乐观更新）
+    const allCheck = async (selected) => {
+        //先记录原状态，接口失败时用来回滚
+        const snapshot = cartList.value.map(item => ({ item, selected: item.selected }))
+        //先改本地，界面立即响应
         cartList.value.forEach(item => item.selected = selected)
+
+        if (isLogin.value) {
+            try {
+                //再同步后端，以服务端数据为准
+                await selectedAllCartAPI(selected, cartList.value.map(item => item.skuId))
+                await updateCartList()
+            } catch {
+                //失败：恢复到操作前
+                snapshot.forEach(({ item, selected }) => item.selected = selected)
+            }
+        }
     }
 
-    //单选功能
-    const singleCheck = (skuId, selected) => {
+    //单选功能（乐观更新）
+    const singleCheck = async (skuId, selected) => {
         const item = cartList.value.find((item) => item.skuId === skuId)
+        const old = item.selected
+        //先改本地，界面立即响应
         item.selected = selected
+
+        if (isLogin.value) {
+            try {
+                await updateCartAPI(skuId, { count: item.count, selected })
+                await updateCartList()
+            } catch {
+                //失败：回滚
+                item.selected = old
+            }
+        }
+    }
+    //修改数量
+    const updateCount = async (skuId, count) => {
+        if (!isLogin.value) return
+        const item = cartList.value.find((item) => item.skuId === skuId)
+        try {
+            await updateCartAPI(skuId, { count, selected: item.selected })//接口是整条更新，只传count有可能把勾选状态冲掉
+            await updateCartList()
+        } catch {
+            //失败：重新拉服务端数据，把数量还原成真实值
+            await updateCartList().catch(() => { })
+        }
     }
     //是否全选
     const isAll = computed(() => cartList.value.length > 0 && cartList.value.every((item) => item.selected))
@@ -86,7 +124,8 @@ export const useCartStore = defineStore('cart', () => {
         allCheck,
         addCart,
         delCart,
-        singleCheck
+        singleCheck,
+        updateCount
     }
 }, {
     persist: true

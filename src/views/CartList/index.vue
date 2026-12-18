@@ -1,6 +1,11 @@
 <script setup>
 import { useCartStore } from '@/stores/cartStore';
 import { useCartCheckout } from '@/composables/useCartCheckout';
+import { useDebounceFn } from '@vueuse/core';
+//改数量：v-model 已经更新本地，这里只负责防抖同步服务端
+const changeCount = useDebounceFn((i, count) => {
+    cartStore.updateCount(i.skuId, count)
+}, 400)
 const cartStore=useCartStore()
 const { checking, goCheckout } = useCartCheckout()
 
@@ -48,7 +53,7 @@ const delCart=(i)=>cartStore.delCart(i.skuId)
                 <p>&yen;{{ i.price }}</p>
               </td>
               <td class="tc">
-                <el-input-number v-model="i.count" :min="1"/>
+                <el-input-number v-model="i.count" :min="1" @change="(val)=>changeCount(i,val)"/>
               </td>
               <td class="tc">
                 <p class="f16 red">&yen;{{ (i.price * i.count).toFixed(2) }}</p>
