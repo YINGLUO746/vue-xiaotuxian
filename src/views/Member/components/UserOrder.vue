@@ -76,6 +76,7 @@ const pageChage=(page)=>{
               <!-- 未付款，倒计时时间还有 -->
               <span class="down-time" v-if="order.orderState === 1">
                 <i class="iconfont icon-down-time"></i>
+                
                 <b>付款截止: {{order.countdown}}</b>
               </span>
             </div>

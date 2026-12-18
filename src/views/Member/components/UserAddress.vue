@@ -1,9 +1,12 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
+import { useRoute, useRouter } from 'vue-router'
 import { getAddressListAPI, addAddressAPI, updateAddressAPI, deleteAddressAPI } from '@/apis/address'
 import { regionData } from '@/constants/region'
 
+const route=useRoute()
+const router=useRouter()
 //列表数据
 const list = ref([])
 //加载盒子
@@ -25,6 +28,13 @@ onMounted(() => getList())
 const sortedList = computed(() => {
     return [...list.value].sort((a, b) => a.isDefault - b.isDefault)
 })
+const fromCheckout = computed(() => route.query.from === 'checkout')
+const choose = (item) => {
+    router.push({
+        path: '/checkout',
+        query: { addressId: item.id }
+    })
+}
 
 //根据省市区编码反查级联路径；老数据编码不合法时返回空数组
 const findRegionPath = (p, c, d) => {
@@ -143,7 +153,7 @@ const setDefault = async (item) => {
             <h3>收货地址</h3>
             <el-button type="primary" @click="openAdd">新增收货地址</el-button>
         </div>
-
+        <p class="tip" v-if="fromCheckout">点击「选择此地址」即可用于本次订单</p>
         <div class="list" v-loading="loading">
             <el-empty v-if="!loading && list.length === 0" description="还没有收货地址，先添加一个吧" class="empty" />
 
@@ -157,6 +167,7 @@ const setDefault = async (item) => {
                     <p class="addr">{{ item.fullLocation }} {{ item.address }}</p>
                 </div>
                 <div class="ops">
+                    <a v-if="fromCheckout" @click="choose(item)">选择此地址</a>
                     <a v-if="item.isDefault !== 0" @click="setDefault(item)">设为默认</a>
                     <a @click="openEdit(item)">编辑</a>
                     <el-popconfirm title="确认删除该地址吗?" confirm-button-text="确认" cancel-button-text="取消"
@@ -216,6 +227,12 @@ const setDefault = async (item) => {
             font-weight: 400;
             color: #333;
         }
+    }
+
+    .tip {
+        font-size: 13px;
+        color: #999;
+        margin-bottom: 12px;
     }
 
     .list {

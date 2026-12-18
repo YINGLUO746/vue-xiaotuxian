@@ -58,7 +58,7 @@ const creatBill=async ()=>{
             addressId:curAddress.value.id
         })
         const orderId=res.result.id
-        router.push({
+        router.replace({
             path:'/pay',
             query:{
                 id:orderId
