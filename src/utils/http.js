@@ -30,7 +30,7 @@ httpInstance.interceptors.response.use(res => res.data, e => {
     })
 
     //401token失效处理
-    if (e.response.status === 401) {
+    if (e.response?.status === 401) {
         userStore.clearUserInfo()
         router.push('/')
     }

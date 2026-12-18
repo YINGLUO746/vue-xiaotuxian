@@ -31,10 +31,14 @@ export function useCartCheckout(targetPath = '/checkout') {
                     const result = await fetchSkuStock(item.skuId)
                     return {
                         item,
-                        valid: result.valid
+                        valid: result.valid,
+                        unauthorized: result.unauthorized
                     }
                 })
             )
+            // 登录过期：全局拦截器已提示并跳转，不能把商品当失效剔除
+            if (checkedList.some(c => c.unauthorized)) return
+
             const invalidList = checkedList.filter(c => !c.valid).map(c => c.item)
 
             // 2. 有失效商品：确认后剔除

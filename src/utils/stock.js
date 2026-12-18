@@ -14,11 +14,16 @@ export const fetchSkuStock = async (skuId) => {
             valid: Boolean(isEffective) && stock > 0,//两个条件都满足才可以购买
             stock,
             isEffective,
-            error: false
+            error: false,
+            unauthorized: false
         }
-    } catch {
-        // 接口异常（401/网络等）统一当作不可购买，避免阻塞流程
-        return { skuId, valid: false, stock: 0, isEffective: false, error: true }
+    } catch (e) {
+        // 401 是登录过期，不是商品失效：http 拦截器已提示并跳转，这里只做标记
+        if (e.response?.status === 401) {
+            return { skuId, valid: false, stock: 0, isEffective: false, error: false, unauthorized: true }
+        }
+        // 其余（网络、500 等）才算校验失败
+        return { skuId, valid: false, stock: 0, isEffective: false, error: true, unauthorized: false }
     }
 }
 

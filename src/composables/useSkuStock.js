@@ -71,6 +71,12 @@ export function useSkuStock() {
         const result = await fetchSkuStock(sku.skuId)
         if (current !== reqId) return
 
+        //登录过期：全局已提示并跳转，这里回到未校验状态，避免误报"无货"
+        if (result.unauthorized) {
+            skuInfo.value = { skuId: '', stock: 0, isEffective: false, status: STATUS.IDLE }
+            return
+        }
+
         skuInfo.value = {
             skuId: sku.skuId,
             stock: result.stock,

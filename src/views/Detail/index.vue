@@ -69,7 +69,7 @@ watch(()=>route.params.id,()=>{
           </el-breadcrumb-item>
           <el-breadcrumb-item :to="{ path: `/category/sub/${goods.categories[0].id}` }">{{goods.categories[0].name}}
           </el-breadcrumb-item>
-          <el-breadcrumb-item>{{goods.categories[0].name}}</el-breadcrumb-item>
+          <el-breadcrumb-item>{{goods.name}}</el-breadcrumb-item>
         </el-breadcrumb>
       </div>
       <!-- 商品信息 -->

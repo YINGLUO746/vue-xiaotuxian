@@ -164,7 +164,7 @@ const creatBill=async ()=>{
         </div>
         <!-- 提交订单 -->
         <div class="submit">
-          <el-button @click="creatBill" type="primary" size="large" :loading="submitting">提交订单</el-button>
+          <el-button @click="creatBill" type="primary" size="large" :loading="submitting" :disabled="!curAddress">提交订单</el-button>
         </div>
       </div>
     </div>
