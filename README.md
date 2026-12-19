@@ -2,6 +2,10 @@
 
 基于 **Vue 3 + Vite + Pinia** 实现的 PC 端电商前台，覆盖首页、分类、商品详情、购物车、订单结算、支付宝沙箱支付、个人中心（订单 / 收货地址管理）完整链路。
 
+> **在线预览**：https://www.xiaotuxian.asia
+> **仓库地址**：https://github.com/YINGLUO746/vue-xiaotuxian
+> **演示账号**：`heima287` / `hm#qd@23!`（公共测试环境，下单请使用虚拟收货信息）
+
 ## 功能
 
 - **首页**：轮播图、分类导航、新鲜好物、人气推荐、商品分类模块
@@ -26,6 +30,7 @@
 | 工具库 | VueUse（`useIntersectionObserver`、`useDebounceFn`） |
 | 样式 | Sass（全局变量注入） |
 | 代码规范 | ESLint + Oxlint |
+| 部署 | Vercel + 自定义域名 |
 
 ## 技术亮点
 
@@ -87,9 +92,15 @@ src/
     └── Layout/      # 布局（头部、导航、页脚）
 ```
 
+## 开发记录（踩坑）
+
+- **Windows 本地正常、Vercel 构建报 `Could not resolve`**：导入路径写成 `Homecategory.vue`，而仓库里文件名是 `HomeCategory.vue`。Windows 不区分大小写所以本地能过，Linux 构建机区分大小写就报错；统一改为 `HomeCategory.vue`。
+- **接口文档与实际不一致**：文档写更新购物车用 `PUT /member/cart`，实际返回 method not supported；真实可用的是 `PUT /member/cart/{skuId}` 和 `PUT /member/cart/selected`，且 `ids` 传的是 skuId 而不是购物车条目 id。
+- **`v-img-lazy` 指令清理**：最初只在图片进入视口时 `stop()`，组件提前卸载会泄漏观察器；补充指令的 `unmounted` 钩子统一清理。
+
 ## 说明与已知限制
 
-- 接口使用公开测试环境（`pcapi-xiaotuxian-front-devtest.itheima.net`），CORS 开放，但服务稳定性不受控。
+- 接口使用公开测试环境（`pcapi-xiaotuxian-front-devtest.itheima.net`），CORS 开放，但服务稳定性不受控；测试账号为多人共用，订单 / 地址数据可能被他人改动，演示时请使用虚拟收货信息。
 - 后端无地区接口，省市区数据为本地精简版（`src/constants/region.js`，覆盖 6 个省份）。
 - 支付回调地址基于 `location.origin` 动态生成，本地与线上部署均可使用。
 
